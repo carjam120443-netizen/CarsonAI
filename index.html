@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10131b">
+  <meta name="description" content="CarsonAI — a personal AI chat interface built for local models.">
+  <title>CarsonAI</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="./" aria-label="CarsonAI home">
+        <span class="brand-mark">C</span>
+        <span>Carson<span class="brand-muted">AI</span></span>
+      </a>
+      <button class="new-chat-button" id="new-chat" type="button"><span aria-hidden="true">＋</span> New chat</button>
+      <div class="sidebar-label">WORKSPACE</div>
+      <div class="sidebar-note"><span class="status-dot" id="sidebar-dot"></span><span id="sidebar-status">Demo mode</span></div>
+      <div class="sidebar-spacer"></div>
+      <div class="sidebar-footer">
+        <div class="avatar">C</div>
+        <div class="profile-copy"><strong>CarsonAI</strong><span>Personal workspace</span></div>
+        <button class="icon-button" id="open-settings-side" type="button" aria-label="Open settings" title="Settings">⚙</button>
+      </div>
+    </aside>
+
+    <main class="main-panel">
+      <header class="topbar">
+        <div class="mobile-brand"><span class="brand-mark small">C</span><strong>CarsonAI</strong></div>
+        <div class="model-area"><span class="model-indicator"></span><span id="model-label">Demo assistant</span><span class="chevron">⌄</span></div>
+        <div class="topbar-actions">
+          <span class="connection-pill" id="connection-pill"><span class="status-dot"></span><span id="connection-label">Demo</span></span>
+          <button class="icon-button" id="open-settings" type="button" aria-label="Settings" title="Settings">⚙</button>
+        </div>
+      </header>
+
+      <section class="chat-layout" aria-label="Chat">
+        <div class="conversation" id="conversation">
+          <div class="welcome" id="welcome">
+            <div class="welcome-symbol"><span class="brand-mark large">C</span><span class="sparkle">✦</span></div>
+            <p class="eyebrow">YOUR PERSONAL AI WORKSPACE</p>
+            <h1>What are we<br><span>building today?</span></h1>
+            <p class="welcome-copy">A clean home for your conversations. Connect a local model when you're ready, or explore the interface in demo mode.</p>
+            <div class="suggestion-grid">
+              <button class="suggestion" type="button" data-prompt="Help me plan the next feature for CarsonOS."><span>⌘</span><strong>Build something</strong><small>Plan a feature for CarsonOS</small></button>
+              <button class="suggestion" type="button" data-prompt="Explain how a language model generates a response."><span>◈</span><strong>Learn something</strong><small>Understand how LLMs work</small></button>
+              <button class="suggestion" type="button" data-prompt="Help me debug a Python project step by step."><span>⌁</span><strong>Debug code</strong><small>Work through a coding issue</small></button>
+              <button class="suggestion" type="button" data-prompt="Give me three small project ideas I can build this weekend."><span>✧</span><strong>Explore ideas</strong><small>Find a new project to start</small></button>
+            </div>
+          </div>
+          <div class="message-list" id="message-list" aria-live="polite"></div>
+        </div>
+
+        <div class="composer-wrap">
+          <form class="composer" id="chat-form">
+            <textarea id="message-input" rows="1" maxlength="12000" placeholder="Message CarsonAI..." aria-label="Message CarsonAI"></textarea>
+            <div class="composer-bottom">
+              <div class="composer-hint"><span class="hint-dot"></span><span id="composer-mode">Demo mode · replies are simulated</span></div>
+              <button class="send-button" id="send-button" type="submit" aria-label="Send message"><span>↑</span></button>
+            </div>
+          </form>
+          <p class="disclaimer">CarsonAI can make mistakes. Check important information.</p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog class="settings-dialog" id="settings-dialog">
+    <form method="dialog" class="settings-card" id="settings-form">
+      <div class="dialog-heading"><div><p class="eyebrow">PREFERENCES</p><h2>CarsonAI settings</h2></div><button class="icon-button close-button" value="cancel" aria-label="Close settings">×</button></div>
+      <label class="toggle-row"><span><strong>Demo mode</strong><small>Use sample replies without connecting a model.</small></span><input id="demo-toggle" type="checkbox"></label>
+      <label class="field-label" for="api-url">Backend URL</label>
+      <input class="settings-input" id="api-url" type="url" placeholder="http://127.0.0.1:8000" autocomplete="url">
+      <p class="field-help">Leave this blank when the website and Python backend are served from the same address.</p>
+      <label class="field-label" for="model-input">Model name</label>
+      <input class="settings-input" id="model-input" type="text" placeholder="qwen2.5:3b" autocomplete="off">
+      <p class="field-help">Use the exact model name installed in Ollama. Example: qwen2.5:3b.</p>
+      <div class="settings-actions"><button class="secondary-button" id="test-connection" type="button">Test connection</button><button class="primary-button" id="save-settings" type="button">Save settings</button></div>
+      <p class="settings-feedback" id="settings-feedback" role="status"></p>
+      <div class="privacy-note"><span>🔒</span><p>In local mode, messages go to the Ollama server configured on your own computer. Demo mode sends no chat messages to a model.</p></div>
+    </form>
+  </dialog>
+</body>
+</html>
