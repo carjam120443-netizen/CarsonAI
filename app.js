@@ -31,12 +31,35 @@ function persist() {
   }));
 }
 
+function isLocalPage() {
+  return ["localhost", "127.0.0.1"].includes(location.hostname);
+}
+
 function backendBase() {
-  return state.settings.apiUrl.trim().replace(/\/$/, "");
+  const configured = state.settings.apiUrl.trim().replace(/\/$/, "");
+  // GitHub Pages is static hosting. Its blank/same-origin default cannot
+  // provide the Python API, so use the local backend as the sensible default.
+  return configured || (isLocalPage() ? "" : "http://127.0.0.1:8000");
 }
 
 function apiUrl(path) {
-  return (backendBase() || "") + path;
+  return backendBase() + path;
+}
+
+async function readApiResponse(response) {
+  const contentType = response.headers.get("content-type") || "";
+  if (!contentType.toLowerCase().includes("application/json")) {
+    const body = await response.text();
+    if (body.trimStart().startsWith("<")) {
+      throw new Error("The server returned an HTML page instead of CarsonAI's JSON API. Check the Backend URL; GitHub Pages does not host the Python backend.");
+    }
+    throw new Error("The server did not return JSON (HTTP " + response.status + "). Check the Backend URL.");
+  }
+  try {
+    return await response.json();
+  } catch {
+    throw new Error("The backend returned invalid JSON (HTTP " + response.status + ").");
+  }
 }
 
 function setStatus(label, connected = false) {
@@ -143,7 +166,7 @@ async function sendMessage(rawText) {
         messages: state.messages.slice(-50)
       })
     });
-    const data = await response.json().catch(() => ({}));
+    const data = await readApiResponse(response);
     if (!response.ok) throw new Error(data.error || "Backend request failed (" + response.status + ").");
     if (typeof data.reply !== "string" || !data.reply.trim()) throw new Error("The backend returned an empty response.");
     state.messages.push({ role: "assistant", content: data.reply });
@@ -166,7 +189,7 @@ function resizeInput() {
 
 function openSettings() {
   $("demo-toggle").checked = state.settings.demo;
-  $("api-url").value = state.settings.apiUrl;
+  $("api-url").value = state.settings.apiUrl || (isLocalPage() ? "" : "http://127.0.0.1:8000");
   $("model-input").value = state.settings.model;
   $("settings-feedback").textContent = "";
   $("settings-dialog").showModal();
@@ -174,21 +197,24 @@ function openSettings() {
 
 async function testConnection() {
   const feedback = $("settings-feedback");
-  const base = $("api-url").value.trim().replace(/\/$/, "");
-  feedback.textContent = "Checking backend…";
+  const base = $("api-url").value.trim().replace(/\/$/, "") || (isLocalPage() ? "" : "http://127.0.0.1:8000");
+  feedback.textContent = "Checking backend at " + (base || location.origin) + "…";
   try {
-    const response = await fetch((base || "") + "/api/health");
-    const data = await response.json();
+    const response = await fetch(base + "/api/health");
+    const data = await readApiResponse(response);
     if (!response.ok || !data.ollama) throw new Error(data.error || "Ollama is not reachable.");
     feedback.textContent = "Connected to Ollama" + (data.version ? " · " + data.version : "") + ".";
   } catch (error) {
-    feedback.textContent = "Connection failed: " + error.message;
+    const hint = !isLocalPage() && !base
+      ? " Set Backend URL to http://127.0.0.1:8000."
+      : "";
+    feedback.textContent = "Connection failed: " + error.message + hint;
   }
 }
 
 function saveSettings() {
   state.settings.demo = $("demo-toggle").checked;
-  state.settings.apiUrl = $("api-url").value.trim().replace(/\/$/, "");
+  state.settings.apiUrl = $("api-url").value.trim().replace(/\/$/, "") || (isLocalPage() ? "" : "http://127.0.0.1:8000");
   state.settings.model = $("model-input").value.trim() || DEFAULT_MODEL;
   persist();
   setStatus(state.settings.demo ? "Demo mode" : "Local backend");
