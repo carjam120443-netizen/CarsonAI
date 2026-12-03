@@ -205,9 +205,12 @@ async function testConnection() {
     if (!response.ok || !data.ollama) throw new Error(data.error || "Ollama is not reachable.");
     feedback.textContent = "Connected to Ollama" + (data.version ? " · " + data.version : "") + ".";
   } catch (error) {
-    const hint = !isLocalPage() && !base
-      ? " Set Backend URL to http://127.0.0.1:8000."
-      : "";
+    let hint = "";
+    if (error instanceof TypeError) {
+      hint = " Make sure CarsonAI's local Python backend is running at " +
+        (base || location.origin) +
+        ". If your browser asks for permission to access a local network device, allow it for this site.";
+    }
     feedback.textContent = "Connection failed: " + error.message + hint;
   }
 }
