@@ -43,6 +43,7 @@ function setStatus(label, connected = false) {
   $("connection-label").textContent = label;
   $("sidebar-status").textContent = label;
   $("connection-pill").classList.toggle("connected", connected);
+  $("connection-pill").querySelector(".status-dot").style.background = connected ? "var(--green)" : "#d5a85e";
   $("sidebar-dot").style.background = connected ? "var(--green)" : "#d5a85e";
   $("model-label").textContent = state.settings.demo ? "Demo assistant" : state.settings.model;
   $("composer-mode").textContent = state.settings.demo
