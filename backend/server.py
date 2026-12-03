@@ -23,15 +23,20 @@ MAX_MESSAGES = 50
 MAX_MESSAGE_CHARS = 20_000
 MODEL_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:/-]{0,119}$")
 
-# Keep this local by default. Add a trusted frontend origin explicitly only
-# when you understand the security implications of allowing cross-origin use.
+# The GitHub Pages frontend is trusted to call this loopback-only backend.
+# Additional exact origins can be supplied as a comma-separated environment
+# variable. Do not use "*" here: the API is intentionally origin-restricted.
 ALLOWED_ORIGINS = {
     f"http://localhost:{PORT}",
     f"http://127.0.0.1:{PORT}",
+    "https://carjam120443-netizen.github.io",
 }
-extra_origin = os.environ.get("CARSONAI_ALLOWED_ORIGIN", "").strip().rstrip("/")
-if extra_origin:
-    ALLOWED_ORIGINS.add(extra_origin)
+extra_origins = os.environ.get("CARSONAI_ALLOWED_ORIGIN", "")
+ALLOWED_ORIGINS.update(
+    origin.strip().rstrip("/")
+    for origin in extra_origins.split(",")
+    if origin.strip()
+)
 
 
 def validate_chat_payload(payload: object) -> tuple[str, list[dict[str, str]]]:
